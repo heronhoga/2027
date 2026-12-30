@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Happy New Year 2027! | Tulis Resolusimu di Sini</title>
+    <meta
+      name="description"
+      content="Happy New Year 2027! Tulis resolusimu di sini dan tempelkan sticky note di mading 3D dengan kembang api di belakangnya."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <a id="skip-link" class="skip-link" href="#main-stage"
+      >Langsung ke mading 3D</a
+    >
+
+    <canvas
+      id="stage-3d"
+      class="stage-3d"
+      aria-label="Mading 3D Resolusi 2027 interaktif dengan kembang api di belakangnya"
+    ></canvas>
+
+    <div class="hud-layer">
+      <header class="hud-header">
+        <div class="hud-top-row">
+          <div class="hud-brand">
+            <h1 id="hud-headline">Happy New Year 2027!</h1>
+            <p id="board-summary" class="hud-summary" aria-live="polite">
+              Tulis resolusimu di sini
+            </p>
+          </div>
+
+          <div
+            id="lang-switch"
+            class="lang-switch"
+            role="group"
+            aria-label="Pilih bahasa"
+          >
+            <button
+              type="button"
+              id="lang-id"
+              class="lang-btn"
+              data-lang="id"
+              aria-pressed="true"
+            >
+              ID
+            </button>
+            <button
+              type="button"
+              id="lang-en"
+              class="lang-btn"
+              data-lang="en"
+              aria-pressed="false"
+            >
+              EN
+            </button>
+          </div>
+        </div>
+
+        <form
+          id="search-form"
+          class="hud-search"
+          role="search"
+          aria-label="Cari catatan berdasarkan username"
+        >
+          <label id="search-label" for="search-username" class="sr-only">
+            Cari catatan berdasarkan username
+          </label>
+          <input
+            id="search-username"
+            name="username"
+            type="search"
+            placeholder="Cari username"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="search-submit" type="submit" class="secondary-btn">
+            Cari
+          </button>
+          <button type="button" id="clear-search" class="ghost-btn" hidden>
+            Tampilkan semua
+          </button>
+        </form>
+
+        <div class="hud-actions">
+          <button type="button" id="open-composer" class="primary-btn">
+            Tulis resolusi
+          </button>
+          <button
+            type="button"
+            id="toggle-drawer"
+            class="ghost-btn"
+            aria-expanded="false"
+            aria-controls="notes-drawer"
+          >
+            Daftar catatan
+          </button>
+        </div>
+      </header>
+
+      <div
+        id="post-banner"
+        class="status-banner"
+        role="status"
+        aria-live="polite"
+        hidden
+      >
+        <p id="post-banner-text"></p>
+        <div class="status-banner-actions">
+          <button type="button" id="copy-pinned-link" class="primary-btn">
+            Salin tautan
+          </button>
+          <button
+            type="button"
+            id="dismiss-banner"
+            class="ghost-btn"
+            aria-label="Tutup notifikasi"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <main id="main-stage" class="stage-overlay" tabindex="-1">
+        <div id="state-overlay" class="state-overlay" aria-live="polite"></div>
+      </main>
+
+      <footer class="hud-footer">
+        <div class="hud-footer-meta">
+          <p id="hud-tip" class="hud-tip">
+            <span id="hud-tip-prefix"
+              >Geser mading 3D untuk memiringkan, gulir untuk zoom, atau bagikan
+              dengan</span
+            >
+            <code>?username=handle</code>
+          </p>
+          <p class="hud-credit">
+            <span>Built by hoga</span>
+            <a
+              href="https://github.com/heronhoga"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub: heronhoga</a
+            >
+            <a
+              href="https://instagram.com/1afrinata"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Instagram: 1afrinata</a
+            >
+          </p>
+        </div>
+
+        <div
+          id="camera-controls"
+          class="camera-controls"
+          role="group"
+          aria-label="Kontrol kamera 3D"
+        >
+          <button
+            type="button"
+            id="zoom-in"
+            class="ghost-btn"
+            aria-label="Perbesar mading 3D"
+          >
+            Zoom +
+          </button>
+          <button
+            type="button"
+            id="zoom-out"
+            class="ghost-btn"
+            aria-label="Perkecil mading 3D"
+          >
+            Zoom -
+          </button>
+          <button type="button" id="reset-view" class="ghost-btn">
+            Reset tampilan
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <aside
+      id="notes-drawer"
+      class="notes-drawer"
+      aria-label="Daftar catatan tertempel"
+      hidden
+    >
+      <div class="drawer-header">
+        <h2 id="drawer-title">Catatan tertempel</h2>
+        <button
+          type="button"
+          id="close-drawer"
+          class="ghost-btn"
+          aria-label="Tutup daftar catatan"
+        >
+          Tutup
+        </button>
+      </div>
+      <div id="drawer-list" class="drawer-list"></div>
+    </aside>
+
+    <dialog
+      id="composer-dialog"
+      class="note-dialog"
+      aria-labelledby="composer-title"
+    >
+      <form id="composer-form" class="dialog-panel" novalidate>
+        <div class="dialog-header">
+          <h2 id="composer-title">Tulis resolusimu di sini</h2>
+          <button
+            type="button"
+            id="close-composer"
+            class="ghost-btn"
+            aria-label="Tutup formulir catatan"
+          >
+            Tutup
+          </button>
+        </div>
+
+        <div class="field-group">
+          <label id="label-resolution" for="note-resolution"
+            >Resolusi 2027 kamu</label
+          >
+          <textarea
+            id="note-resolution"
+            name="resolution"
+            rows="4"
+            maxlength="280"
+            required
+            placeholder="Tulis satu harapan atau target untuk tahun 2027..."
+            aria-describedby="resolution-meta resolution-error"
+          ></textarea>
+          <div id="resolution-meta" class="field-meta">
+            <span id="resolution-meta-text"
+              >Wajib diisi, 3 sampai 280 karakter.</span
+            >
+            <span id="char-count" aria-live="polite">0 / 280</span>
+          </div>
+          <p id="resolution-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="field-group">
+          <label id="label-username" for="note-username"
+            >Username (opsional)</label
+          >
+          <input
+            id="note-username"
+            name="username"
+            type="text"
+            maxlength="30"
+            autocomplete="username"
+            spellcheck="false"
+            placeholder="Kosongkan untuk tampil sebagai Anonim"
+            aria-describedby="username-hint username-error"
+          />
+          <p id="username-hint" class="field-hint">
+            Harus unik agar catatanmu mudah dicari. Jika dikosongkan, namamu
+            tampil sebagai Anonim dengan kode unik.
+          </p>
+          <p id="username-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <fieldset class="color-fieldset">
+          <legend id="paper-tone-legend">Warna kertas</legend>
+          <div class="color-options">
+            <label class="color-choice color-ivory">
+              <input type="radio" name="color" value="ivory" checked />
+              <span id="paper-white">Putih</span>
+            </label>
+            <label class="color-choice color-mist">
+              <input type="radio" name="color" value="mist" />
+              <span id="paper-mist">Kabut</span>
+            </label>
+            <label class="color-choice color-champagne">
+              <input type="radio" name="color" value="champagne" />
+              <span id="paper-pearl">Mutiara</span>
+            </label>
+            <label class="color-choice color-slate">
+              <input type="radio" name="color" value="slate" />
+              <span id="paper-slate">Kelabu</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <p id="form-error" class="field-error" role="alert" hidden></p>
+
+        <div class="dialog-actions">
+          <button type="button" id="cancel-composer" class="ghost-btn">
+            Batal
+          </button>
+          <button type="submit" id="submit-note" class="primary-btn">
+            Tempel ke mading
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog
+      id="detail-dialog"
+      class="note-dialog"
+      aria-labelledby="detail-author"
+    >
+      <div id="detail-paper" class="dialog-panel detail-panel">
+        <div class="dialog-header">
+          <h2 id="detail-author">Catatan</h2>
+          <button
+            type="button"
+            id="close-detail"
+            class="ghost-btn"
+            aria-label="Tutup detail catatan"
+          >
+            Tutup
+          </button>
+        </div>
+        <p id="detail-resolution" class="detail-resolution"></p>
+        <dl class="detail-meta">
+          <div>
+            <dt id="detail-username-label">Username pencarian</dt>
+            <dd id="detail-username"></dd>
+          </div>
+          <div>
+            <dt id="detail-date-label">Ditempel</dt>
+            <dd id="detail-date"></dd>
+          </div>
+        </dl>
+        <div class="dialog-actions">
+          <button type="button" id="copy-detail-link" class="primary-btn">
+            Salin tautan
+          </button>
+          <button type="button" id="close-detail-bottom" class="ghost-btn">
+            Selesai
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/assets/main.js"></script>
+  </body>
+</html>

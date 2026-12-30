@@ -1,0 +1,20 @@
+{
+  "name": "wall-magazine-2027",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:client": "bun build src/client/main.ts --outdir dist --target browser --minify --splitting",
+    "build": "bun run build:client",
+    "dev": "bun run build:client && bun --hot src/server/index.ts",
+    "start": "bun run build:client && bun src/server/index.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "mongodb": "^6.15.0",
+    "three": "^0.175.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.175.0"
+  }
+}
